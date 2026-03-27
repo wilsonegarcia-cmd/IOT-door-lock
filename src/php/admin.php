@@ -1,21 +1,25 @@
 <?php
 session_start();
-$db = new mysqli('localhost', 'root', '', 'rfid_access');
+$db_host = getenv('DB_HOST') ?: 'localhost';
+$db_user = getenv('DB_USER') ?: 'root';
+$db_pass = getenv('DB_PASS') ?: '';
+$db_name = getenv('DB_NAME') ?: 'rfid_access';
+$db = new mysqli($db_host, $db_user, $db_pass, $db_name);
 
-// Gestion des exports CSV
+// Gestion de exportaciones CSV
 if (isset($_GET['export'])) {
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="logs_acces_'.date('Y-m-d').'.csv"');
     
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['ID', 'UID du badge', 'Statut', 'Date et heure'], ';');
+    fputcsv($output, ['ID', 'UID de credencial', 'Estado', 'Fecha y hora'], ';');
     
     $logs = $db->query("SELECT * FROM logs ORDER BY timestamp DESC");
     while ($row = $logs->fetch_assoc()) {
         fputcsv($output, [
             $row['id'],
             $row['uid'],
-            $row['access_status'] === 'GRANTED' ? 'Accordé' : 'Refusé',
+            $row['access_status'] === 'GRANTED' ? 'Permitido' : 'Denegado',
             $row['timestamp']
         ], ';');
     }
@@ -23,49 +27,49 @@ if (isset($_GET['export'])) {
     exit;
 }
 
-// Authentification admin
+// Autenticacion de administrador
 if (isset($_POST['login'])) {
     if ($_POST['username'] === 'admin' && $_POST['password'] === 'admin123') {
         $_SESSION['loggedin'] = true;
     } else {
-        $error = "Identifiants incorrects!";
+        $error = "Credenciales incorrectas";
     }
 }
 
-// Déconnexion
+// Cerrar sesion
 if (isset($_GET['logout'])) {
     session_destroy();
     header("Location: admin.php");
     exit;
 }
 
-// Ajout d'un badge
+// Agregar credencial
 if (isset($_POST['add_badge'])) {
     $uid = $db->real_escape_string($_POST['new_uid']);
     $name = $db->real_escape_string($_POST['user_name']);
     $db->query("INSERT INTO users (uid, name) VALUES ('$uid', '$name')");
-    $success = "Badge ajouté avec succès!";
+    $success = "Credencial agregada correctamente";
 }
 
-// Suppression d'un badge
+// Eliminar credencial
 if (isset($_POST['delete_badge'])) {
     $id = intval($_POST['delete_id']);
     $db->query("DELETE FROM users WHERE id = $id");
-    $success = "Badge supprimé avec succès!";
+    $success = "Credencial eliminada correctamente";
 }
 
-// Contrôle manuel de la porte
+// Control manual de la puerta
 if (isset($_POST['open_door'])) {
     file_put_contents('door_command.txt', 'OPEN');
-    $success = "Commande d'ouverture envoyée!";
+    $success = "Comando de apertura enviado";
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Administration RFID</title>
+    <title>Administracion RFID</title>
     <style>
         :root {
             --primary: #4361ee;
@@ -235,14 +239,14 @@ if (isset($_POST['open_door'])) {
 
 <?php if (!isset($_SESSION['loggedin'])): ?>
     <div class="login-container">
-        <h2>Connexion Administrateur</h2>
+        <h2>Inicio de sesion del administrador</h2>
         <?php if (isset($error)): ?>
             <div class="alert alert-danger"><?= $error ?></div>
         <?php endif; ?>
         <form method="POST">
-            <input type="text" name="username" placeholder="Nom d'utilisateur" required><br>
-            <input type="password" name="password" placeholder="Mot de passe" required><br>
-            <button type="submit" name="login" class="btn">Se connecter</button>
+            <input type="text" name="username" placeholder="Usuario" required><br>
+            <input type="password" name="password" placeholder="Contrasena" required><br>
+            <button type="submit" name="login" class="btn">Iniciar sesion</button>
         </form>
     </div>
 <?php else: ?>
@@ -251,17 +255,17 @@ if (isset($_POST['open_door'])) {
     <nav class="sidebar">
         <h2>Menu Admin</h2>
         <ul>
-            <li><a href="#badges">🎫 Badges</a></li>
-            <li><a href="#logs">📋 Historique</a></li>
-            <li><a href="#control">🔓 Contrôle</a></li>
-            <li><a href="?logout" class="btn btn-danger btn-sm">Déconnexion</a></li>
+            <li><a href="#badges">Credenciales</a></li>
+            <li><a href="#logs">Historial</a></li>
+            <li><a href="#control">Control</a></li>
+            <li><a href="?logout" class="btn btn-danger btn-sm">Cerrar sesion</a></li>
         </ul>
     </nav>
 
     <!-- CONTENU PRINCIPAL -->
     <div class="container">
         <header>
-            <h1>Contrôle d'accès RFID</h1>
+            <h1>Control de acceso RFID</h1>
         </header>
 
         <?php if (isset($success)): ?>
@@ -269,17 +273,17 @@ if (isset($_POST['open_door'])) {
         <?php endif; ?>
 
         <div class="section" id="badges">
-            <h2>Gestion des badges</h2>
+            <h2>Gestion de credenciales</h2>
             <form method="POST">
-                <input type="text" name="new_uid" placeholder="UID du badge" required>
-                <input type="text" name="user_name" placeholder="Nom de l'utilisateur" required>
-                <button type="submit" name="add_badge" class="btn btn-success">Ajouter le badge</button>
+                <input type="text" name="new_uid" placeholder="UID de la credencial" required>
+                <input type="text" name="user_name" placeholder="Nombre del usuario" required>
+                <button type="submit" name="add_badge" class="btn btn-success">Agregar credencial</button>
             </form>
 
-            <h3>Badges enregistrés</h3>
+            <h3>Credenciales registradas</h3>
             <table>
                 <thead>
-                    <tr><th>ID</th><th>UID</th><th>Nom</th><th>Date</th><th>Actions</th></tr>
+                    <tr><th>ID</th><th>UID</th><th>Nombre</th><th>Fecha</th><th>Acciones</th></tr>
                 </thead>
                 <tbody>
                     <?php
@@ -292,9 +296,9 @@ if (isset($_POST['open_door'])) {
                         <td><?= $row['name'] ?></td>
                         <td><?= $row['created_at'] ?></td>
                         <td>
-                            <form method="POST" onsubmit="return confirm('Supprimer ce badge ?');">
+                            <form method="POST" onsubmit="return confirm('Eliminar esta credencial?');">
                                 <input type="hidden" name="delete_id" value="<?= $row['id'] ?>">
-                                <button type="submit" name="delete_badge" class="btn btn-danger btn-sm">Supprimer</button>
+                                <button type="submit" name="delete_badge" class="btn btn-danger btn-sm">Eliminar</button>
                             </form>
                         </td>
                     </tr>
@@ -304,11 +308,11 @@ if (isset($_POST['open_door'])) {
         </div>
 
         <div class="section" id="logs">
-            <h2>Historique des accès</h2>
-            <a href="?export" class="btn">📥 Exporter en CSV</a>
+            <h2>Historial de accesos</h2>
+            <a href="?export" class="btn">Exportar CSV</a>
             <table>
                 <thead>
-                    <tr><th>ID</th><th>UID</th><th>Statut</th><th>Date/Heure</th></tr>
+                    <tr><th>ID</th><th>UID</th><th>Estado</th><th>Fecha/Hora</th></tr>
                 </thead>
                 <tbody>
                     <?php
@@ -319,7 +323,7 @@ if (isset($_POST['open_door'])) {
                         <td><?= $row['id'] ?></td>
                         <td><?= $row['uid'] ?></td>
                         <td style="color: <?= $row['access_status'] === 'GRANTED' ? 'green' : 'red' ?>;">
-                            <?= $row['access_status'] === 'GRANTED' ? 'Accès accordé' : 'Accès refusé' ?>
+                            <?= $row['access_status'] === 'GRANTED' ? 'Acceso permitido' : 'Acceso denegado' ?>
                         </td>
                         <td><?= $row['timestamp'] ?></td>
                     </tr>
@@ -329,9 +333,9 @@ if (isset($_POST['open_door'])) {
         </div>
 
         <div class="section" id="control">
-            <h2>Contrôle manuel</h2>
-            <form method="POST" onsubmit="return confirm('Ouvrir la porte maintenant ?');">
-                <button type="submit" name="open_door" class="btn">🔓 Ouvrir la porte</button>
+            <h2>Control manual</h2>
+            <form method="POST" onsubmit="return confirm('Abrir la puerta ahora?');">
+                <button type="submit" name="open_door" class="btn">Abrir puerta</button>
             </form>
         </div>
     </div>

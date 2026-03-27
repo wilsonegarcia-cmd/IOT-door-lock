@@ -1,0 +1,26 @@
+# ESP-IDF build artifacts
+/build/
+/managed_components/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+
+# Python / System
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Security — never commit credentials
+/secrets/*
+!/secrets/.keep
+*.pem
+*.key
+.env
+
+# Docker volumes
+db_data/

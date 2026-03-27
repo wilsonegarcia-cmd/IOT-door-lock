@@ -5,7 +5,7 @@
 		$uri = 'http://';
 	}
 	$uri .= $_SERVER['HTTP_HOST'];
-	header('Location: '.$uri.'/dashboard/');
+	header('Location: '.$uri.'/admin.php');
 	exit;
 ?>
-Something is wrong with the XAMPP installation :-(
+Algo salio mal con la instalacion de XAMPP :-(

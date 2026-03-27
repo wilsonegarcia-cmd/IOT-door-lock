@@ -1,84 +1,143 @@
-# Automated IoT Access Control System
+# Sistema Automatizado de Control de Acceso IoT
 
-## Project Overview
-This project focuses on the design and implementation of a secure IoT-based access control system using ESP32, RC522 RFID module, and an electric lock. The system integrates hardware components with a PHP/MySQL web interface for managing RFID badges and monitoring access logs. The project was developed as part of the "Industrie 4.0 et Usine Future" course from April 2025 to June 2025.  
- 
-## Features
-- **Secure Access Control**: RFID-based authentication using ESP32 and RC522 module.
-- **Web Interface**: PHP/MySQL-based dashboard for managing badges and viewing access logs.
-- **Hardware Integration**: Relay control for electric lock and functional testing in a local XAMPP environment.
-- **Real-Time Logging**: Logs access attempts and their statuses (GRANTED/DENIED).
- 
-## Materials Used
-- **ESP32**: Microcontroller for WiFi connectivity and RFID processing.
-- **RC522 RFID Module**: For reading RFID badges.
-- **Relay Module**: To control the electric lock.
-- **Electric Lock**: For physical access control.
-- **12V Power Supply**: To power the lock and relay.
-- **XAMPP**: Local server environment for PHP/MySQL.
+## Descripción General
+Este proyecto se centra en el diseño e implementación de un sistema seguro de control de acceso basado en IoT, utilizando ESP32, módulo RFID RC522 y una cerradura eléctrica. El sistema integra componentes de hardware con una interfaz web en PHP/MySQL para gestionar credenciales RFID y monitorear registros de acceso. El proyecto fue desarrollado como parte del curso "Industrie 4.0 et Usine Future" entre abril de 2025 y junio de 2025.
 
-## System Architecture
-1. **RFID Badge Scanning**: The RC522 module scans the badge and sends the UID to the ESP32.
-2. **Server Communication**: The ESP32 communicates with the PHP API hosted on a local XAMPP server.
-3. **Access Decision**: The server checks the UID against the database and returns GRANTED or DENIED.
-4. **Relay Control**: If access is granted, the relay activates the electric lock.
-5. **Logging**: All access attempts are logged in the MySQL database.
+## Características
+- **Control de acceso seguro**: Autenticación por RFID con ESP32 y RC522.
+- **Interfaz web**: Panel PHP/MySQL para administrar credenciales y consultar bitácoras de acceso.
+- **Integración de hardware**: Control de relé para cerradura eléctrica y pruebas funcionales en entorno local.
+- **Registro en tiempo real**: Guarda los intentos de acceso y su estado (GRANTED/DENIED).
 
-### Hardware Wiring Diagram
-![Hardware Wiring Diagram](docs/project_assembly.png)
+## Materiales Utilizados
+- **ESP32**: Microcontrolador para conectividad WiFi y procesamiento RFID.
+- **Módulo RFID RC522**: Lectura de tarjetas RFID.
+- **Módulo de relé**: Control de la cerradura eléctrica.
+- **Cerradura eléctrica**: Control de acceso físico.
+- **Fuente de alimentación de 12V**: Alimentación de cerradura y relé.
+- **XAMPP**: Entorno local de servidor para PHP/MySQL.
 
-This diagram illustrates the connections between the ESP32, RC522 RFID module, relay, and electric lock. It also includes the power supply setup for the system.
+## Arquitectura del Sistema
+1. **Escaneo de tarjeta RFID**: El módulo RC522 lee la tarjeta y envía el UID al ESP32.
+2. **Comunicación con servidor**: El ESP32 se comunica con la API en PHP alojada localmente.
+3. **Decisión de acceso**: El servidor valida el UID en la base de datos y responde GRANTED o DENIED.
+4. **Control del relé**: Si el acceso es válido, se activa el relé para abrir la cerradura.
+5. **Registro**: Todos los intentos de acceso se almacenan en MySQL.
 
-### System Workflow Diagram
-![System Workflow Diagram](docs/project_architecture.png)
+### Diagrama de Conexión de Hardware
+![Diagrama de conexión de hardware](docs/project_assembly.png)
 
-This diagram provides an overview of the system's workflow, showing how the ESP32 communicates with the PHP server and MySQL database to manage access control.
+Este diagrama muestra las conexiones entre ESP32, módulo RC522, relé y cerradura eléctrica. También incluye el esquema de alimentación del sistema.
 
-## Web Interface
-### Login Page
-![Login Page](docs/login.png)
+### Diagrama de Flujo del Sistema
+![Diagrama de flujo del sistema](docs/project_architecture.png)
 
-The login page allows administrators to authenticate and access the dashboard.
+Este diagrama presenta una vista general del flujo del sistema y cómo el ESP32 se comunica con el servidor PHP y la base de datos MySQL para administrar accesos.
 
-### Dashboard
-![Dashboard](docs/dashboard.png)
+## Interfaz Web
+### Página de Inicio de Sesión
+![Página de inicio de sesión](docs/login.png)
 
-The dashboard provides functionalities for:
-- Adding and removing RFID badges.
-- Viewing access logs.
-- Manually controlling the door lock.
+La página de inicio de sesión permite al administrador autenticarse y acceder al panel.
 
-## Arduino Code Explanation
-The `code-iot.ino` file contains the logic for:
-- **WiFi Connection**: Connects the ESP32 to the local network.
-- **RFID Scanning**: Reads the UID of RFID badges.
-- **Server Communication**: Sends the UID to the PHP API and processes the response.
-- **Relay Activation**: Activates the relay to unlock the door for a specified duration.
+### Panel de Control
+![Panel de control](docs/dashboard.png)
 
-### Key Functions
-- `setup()`: Initializes the RFID module, WiFi connection, and relay.
-- `loop()`: Continuously scans for RFID badges and handles server communication.
-- `activateRelay(duration)`: Activates the relay for the given duration.
+El panel permite:
+- Agregar y eliminar credenciales RFID.
+- Consultar historial de accesos.
+- Controlar manualmente la apertura de la puerta.
 
+## Explicación del Código Arduino
+El archivo `code-iot.ino` contiene la lógica para:
+- **Conexión WiFi**: Conecta el ESP32 a la red local.
+- **Escaneo RFID**: Lee el UID de las tarjetas RFID.
+- **Comunicación con servidor**: Envía el UID a la API PHP y procesa la respuesta.
+- **Activación de relé**: Activa el relé para abrir la puerta durante un tiempo definido.
 
-## How to Run the Project
-1. **Hardware Setup**:
-   - Connect the RC522 RFID module and relay to the ESP32.
-   - Wire the electric lock to the relay.
-   - Power the system using a 12V power supply.
+### Funciones Clave
+- `setup()`: Inicializa el módulo RFID, la conexión WiFi y el relé.
+- `loop()`: Escanea tarjetas continuamente y gestiona la comunicación con el servidor.
+- `activateRelay(duration)`: Activa el relé durante el tiempo indicado.
 
-2. **Software Setup**:
-   - Install XAMPP and start Apache and MySQL services.
-   - Place the PHP files (`index.php`, `api.php`, `admin.php`) in the `htdocs` directory.
-   - Import the MySQL database schema for `rfid_access`.
+## Cómo Ejecutar el Proyecto
 
-3. **Arduino Code**:
-   - Upload the `code-iot.ino` file to the ESP32.
-   - Update the WiFi credentials and server URL in the code.
+### Opción A - Docker (recomendada)
 
-4. **Testing**:
-   - Scan RFID badges and monitor access logs via the web interface.
-   - Test the relay and electric lock functionality.
+Este es el método recomendado. No requiere instalación de XAMPP.
 
-## Conclusion
-This project demonstrates the integration of IoT and industrial engineering concepts to create a functional and secure access control system. The combination of hardware and software ensures real-time monitoring and management of access attempts, making it suitable for various applications in smart buildings and industrial environments.
+#### Requisitos Previos
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) instalado y en ejecución.
+- WSL2 habilitado en Windows (`wsl --install` en PowerShell como administrador y luego reiniciar).
+
+#### Pasos
+
+1. **Clonar el repositorio**:
+   ```bash
+   git clone <repo-url>
+   cd IOT-door-lock
+   ```
+
+2. **Configurar la contraseña de base de datos** (opcional, ya existe un valor por defecto):
+   ```bash
+   # Edita .env si quieres cambiar la contraseña root de MySQL
+   DB_PASS=rfid_secure_pass
+   ```
+
+3. **Levantar los servicios**:
+   ```bash
+   docker compose up --build -d
+   ```
+   Esto hará lo siguiente:
+   - Descarga imágenes de PHP 8.1 + Apache y MySQL 8.0.
+   - Crea automáticamente la base `rfid_access` y sus tablas (`db/init.sql`).
+   - Expone la aplicación web en **http://localhost**.
+
+4. **Abrir el panel de administración**:
+   Ingresa a **http://localhost/admin.php**
+   Credenciales por defecto: `admin` / `admin123`
+
+5. **Detener los servicios**:
+   ```bash
+   docker compose down
+   ```
+
+6. **Configurar el ESP32**:
+   - Obtén la IP local de tu equipo (por ejemplo: `10.26.22.52`).
+   - Actualiza `src/arduino/code-iot.ino`:
+     ```c
+     const char* serverUrl = "http://<YOUR_IP>/api.php";
+     ```
+   - Sube el sketch al ESP32.
+
+#### Mapa de Servicios Docker
+
+| Servicio | Contenedor | Puerto |
+|---|---|---|
+| PHP 8.1 + Apache | `rfid-web` | 80 -> 80 |
+| MySQL 8.0 | `rfid-db` | Solo interno |
+
+---
+
+### Opción B - XAMPP (legado)
+
+1. **Configuración de hardware**:
+   - Conecta el módulo RFID RC522 y el relé al ESP32.
+   - Conecta la cerradura eléctrica al relé.
+   - Alimenta el sistema con una fuente de 12V.
+
+2. **Configuración de software**:
+   - Instala XAMPP e inicia Apache y MySQL.
+   - Coloca los archivos PHP (`index.php`, `api.php`, `admin.php`) dentro de `htdocs`.
+   - Importa `db/init.sql` en MySQL para crear el esquema `rfid_access`.
+
+3. **Código Arduino**:
+   - Sube `src/arduino/code-iot.ino` al ESP32.
+   - Actualiza las credenciales WiFi y la URL del servidor en el código.
+
+4. **Pruebas**:
+   - Escanea tarjetas RFID y monitorea los registros desde la interfaz web.
+   - Prueba la activación del relé y la cerradura eléctrica.
+
+## Conclusión
+Este proyecto demuestra la integración de conceptos de IoT e ingeniería industrial para construir un sistema de control de acceso funcional y seguro. La combinación de hardware y software permite monitoreo y gestión de accesos en tiempo real, siendo útil para edificios inteligentes y entornos industriales.
